@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Tracker</title>
+</head>
+<body>
+
+<h1>Weather Tracker</h1>
+
+<input type="text" id="city" placeholder="Enter city">
+<button onclick="addCity()">Add</button>
+
+<ul id="list"></ul>
+
+<script>
+async function addCity() {
+    const city = document.getElementById("city").value;
+
+    await fetch("/locations", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: city})
+    });
+
+    loadCities();
+}
+
+async function loadCities() {
+    const res = await fetch("/locations");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(c => {
+        const li = document.createElement("li");
+        li.innerHTML = c.name +
+            ` <button onclick="refresh(${c.id})">Refresh</button>`;
+        list.appendChild(li);
+    });
+}
+
+async function refresh(id) {
+    const res = await fetch(`/locations/${id}/refresh`);
+    const data = await res.text();
+    alert(data);
+}
+
+loadCities();
+</script>
+
+</body>
+</html>
